@@ -1,5 +1,3 @@
-# dependencies
-/node_modules
-
-# IntelliJ
-.idea
+node_modules/
+dist/
+.checks/

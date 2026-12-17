@@ -1,8 +1,15 @@
 {
-  "name": "mshad.github.io",
+  "name": "dive-portfolio",
+  "version": "1.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "node scripts/serve.mjs",
-    "check": "node --check main.js && node scripts/check-site.mjs"
+    "dev": "node scripts/site.mjs --host 0.0.0.0",
+    "start": "npm run dev",
+    "build": "node scripts/site.mjs --build",
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
   }
 }

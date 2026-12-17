@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#020c15">
+  <meta name="description" content="Matthias Markowski, creative software developer in Hamburg. A dive into real-time graphics, games and interactive installations.">
+  <title>Matthias Markowski — Creative Software Developer</title>
+  <link rel="icon" href="mm.svg">
+  <link rel="stylesheet" href="dive.css">
+  <script type="module" src="dive.js"></script>
+</head>
+<body>
+  <svg class="defs" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+  </svg>
+  <div id="ocean" aria-hidden="true"><canvas id="rays"></canvas><canvas id="snow"></canvas></div>
+  <header>
+    <a class="brand" href="#surface" aria-label="Matthias Markowski, back to surface">MM<span>.</span></a>
+    <nav id="nav" aria-label="Portfolio">
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#experience">Experience</a>
+      <a href="#skills">Skills</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <button id="menu" aria-label="Navigation" aria-expanded="false" aria-controls="nav"><i></i><i></i></button>
+  </header>
+  <aside class="gauge" aria-label="Dive depth">
+    <div></div><span id="meters">0 m</span><div></div>
+  </aside>
+  <main>
+    <section id="surface">
+      <div id="specimen"><canvas id="fish" role="img" aria-label="A dark anglerfish with a luminous lure, ribbed fins and long curved teeth"></canvas></div>
+      <canvas id="jelly" role="img" aria-label="Jellyfish with a striped amber bell and flowing coral and blue arms"></canvas>
+      <canvas id="barreleye" role="img" aria-label="A barreleye fish with luminous green-blue eyes beneath a translucent dome"></canvas>
+      <div class="intro">
+        <p class="label">Creative Software Developer</p>
+        <h1>Matthias<br>Markowski<span>.</span></h1>
+        <p class="lede">I build interactive experiences, games and tools that bring digital worlds to life.</p>
+      </div>
+      <a href="#work" class="scroll"><span class="round"><svg class="down"><use href="#arrow"/></svg></span>Scroll to explore</a>
+    </section>
+    <section id="work" class="chapter">
+      <div class="heading"><p class="label">01 &nbsp; / &nbsp; Work</p><h2>Selected work<span>.</span></h2></div>
+      <div id="features"></div>
+    </section>
+    <section id="about" class="chapter split">
+      <div class="bio">
+        <p class="label">02 &nbsp; / &nbsp; About</p>
+        <h2>Hi, I’m Matthias<span>.</span></h2>
+        <p>I was born in Wrocław. My first computer could display four colors at a time. More than 17 years into working with real-time graphics, I still want to see how far I can push a screen.</p>
+        <p>These days I’m based in Hamburg. I work alongside designers and artists, write shaders, build web apps and mentor developers as an IHK-certified trainer.</p>
+        <canvas id="blood-belly" role="img" aria-label="Blood-belly comb jelly with golden lights pulsing down its crimson body"></canvas>
+        <p>I speak German, English and Polish. On weekends you’ll find me bikepacking, hiking or rummaging through a flea market.</p>
+      </div>
+      <img class="portrait" src="./matthias-markowski.webp" width="1536" height="1025" alt="Matthias Markowski" loading="lazy" decoding="async">
+    </section>
+    <section id="experience" class="chapter split">
+      <div class="sticky"><p class="label">03 &nbsp; / &nbsp; Experience</p><h2>Experience<span>.</span></h2></div>
+      <ol id="career" role="list"></ol>
+    </section>
+    <section id="skills" class="chapter split">
+      <div class="sticky">
+        <p class="label">04 &nbsp; / &nbsp; Skills</p><h2>Skills<span>.</span></h2>
+        <div id="slug-stage">
+          <canvas id="bathydevius" role="img" aria-label="Bathydevius caudactylus, a translucent swimming sea slug with a billowing hood, deep red core and fingered tail"></canvas>
+        </div>
+      </div>
+      <div id="tools"></div>
+    </section>
+    <section id="contact" class="chapter">
+      <canvas id="reef" aria-hidden="true"></canvas>
+      <canvas id="shrimp" aria-hidden="true"></canvas>
+      <div class="last">
+        <p class="label">05 &nbsp; / &nbsp; Contact</p>
+        <h2>Let’s talk<span>.</span></h2>
+        <p>Have a project in mind? I’d love to hear about it.</p>
+        <a class="text-link mail" href="mailto:matthiasmarkowski@googlemail.com">matthiasmarkowski@googlemail.com <svg class="up-right"><use href="#arrow"/></svg></a>
+      </div>
+      <footer><span>© 2026 Matthias Markowski</span><span>Hamburg &nbsp; 53.5084° N &nbsp; 9.8662° E</span><a href="#surface">Back to surface <svg class="up"><use href="#arrow"/></svg></a></footer>
+    </section>
+  </main>
+</body>
+</html>

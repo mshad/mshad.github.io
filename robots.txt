@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://mshad.github.io/sitemap.xml
