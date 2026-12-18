@@ -1,6 +1,6 @@
 # Matthias Markowski · A dive through the portfolio
 
-This project reinterprets [Matthias Markowski’s portfolio](https://mshad.github.io/) as an interactive descent. The reference supplies the identity, career facts, projects and contact information. Project galleries load images from the reference site. Original procedural illustrations serve as fallbacks. The underwater scene is generated locally.
+This project reinterprets [Matthias Markowski’s portfolio](https://mshad.github.io/) as an interactive descent. The reference supplies the identity, career facts, projects and contact information. Project galleries use local images bundled from `src/`. The underwater scene is generated locally.
 
 ## Run locally
 
@@ -26,7 +26,7 @@ Once the dependencies are installed, you can also run `node scripts/site.mjs` di
 - `src/medusa.ts` animates the jellyfish with a contraction wave that runs from its bell to its tentacles. Where supported, `src/medusa-worker.ts` renders it on an OffscreenCanvas.
 - In Skills, `src/bathydevius.ts` sends a swimming wave from the sea slug’s translucent hood to its fingered tail. The folds around the foot flex separately. The model draws on [MBARI’s observations of Bathydevius caudactylus](https://www.mbari.org/news/mbari-researchers-discover-remarkable-new-swimming-sea-slug-in-the-deep-sea/).
 - In Contact, the mantis shrimp walks across the reef and pauses to look around. Move the pointer or tap near it to draw it closer. A punch sends out a pressure ring and rising bubbles. Reduced motion softens the burst and removes the recoil. Four pairs of feeding limbs pass a glowing copy of the pointer up to its mouth. `src/shrimp.ts` controls the gait, turn, strike and feeding sequence. `src/shrimp-view.ts` moves a separate canvas every display frame so the shrimp can move smoothly while the reef renders at a lower rate.
-- `src/portfolio.ts` renders inline project galleries and descriptions, the biography and timeline. `src/content.ts` holds the editable project and career data. `src/art.ts` generates a fallback illustration when project images are unavailable. The browser runs this work in `src/illustration-worker.ts` when it supports OffscreenCanvas.
+- `src/portfolio.ts` renders inline project galleries and descriptions, the biography and timeline. `src/content.ts` holds the editable project and career data.
 
 ## How it works
 

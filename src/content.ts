@@ -1,10 +1,10 @@
 // Updated from realcv_ats_v63.pdf. Original project details and links from https://mshad.github.io/.
 export const projects=[
   {
-    fallback:1, images:[
-      ['project-8.jpg','Island village in the training game'],
-      ['project-8a.jpg','Player character'],
-      ['project-8b.jpg','Island landscape']
+    images:[
+      ['./project-8.jpg','Island village in the training game'],
+      ['./project-8a.jpg','Player character'],
+      ['./project-8b.jpg','Island landscape']
     ],
     name:'Lidl Employee Training Game',role:'Demodern · Lead Developer',
     intro:'Lidl rolled out this browser game to 30,000 employees. Players explore an island and complete story quests.',
@@ -12,10 +12,10 @@ export const projects=[
     tech:['TypeScript','Three.js','Vite','Strapi']
   },
   {
-    fallback:3, images:[
-      ['project-6.webp','ERGO meeting avatars'],
-      ['project-6a.webp','Consultation room in VR'],
-      ['project-6b.gif','Avatar responding to facial movements']
+    images:[
+      ['./project-6.webp','ERGO meeting avatars'],
+      ['./project-6a.webp','Consultation room in VR'],
+      ['./project-6b.gif','Avatar responding to facial movements']
     ],
     name:'ERGO VR Experience',role:'Demodern · Lead Developer',
     intro:'A virtual meeting room where an insurance adviser and a customer could speak face to face.',
@@ -23,10 +23,10 @@ export const projects=[
     tech:['Unity','Meta Quest Pro','Vivox'],link:'https://www.ergo.com/de/radar-magazin/digitalisierung-und-technologie/2023/beratung-metaverse-virtual-augmented-reality-vr-ar-meetings-demodern-customer-experience'
   },
   {
-    fallback:4, images:[
-      ['project-7.jpg','Interactive exhibit at the trade fair'],
-      ['project-7a.jpg','Positioning system separated into parts'],
-      ['project-7b.jpg','Component information on the touchscreen']
+    images:[
+      ['./project-7.jpg','Interactive exhibit at the trade fair'],
+      ['./project-7a.jpg','Positioning system separated into parts'],
+      ['./project-7b.jpg','Component information on the touchscreen']
     ],
     name:'Physik Instrumente — Trade Fair Installation',role:'Demodern · Lead Developer',
     intro:'A touchscreen exhibit that lets visitors take precision machinery apart without touching a screw.',
@@ -34,10 +34,10 @@ export const projects=[
     tech:['TypeScript','Three.js','React','Vite']
   },
   {
-    fallback:5, images:[
-      ['project-1-opt.jpg','Roland Berger event lobby'],
-      ['project-1b-opt.jpg','Digital venue'],
-      ['project-1c-opt.jpg','Lights representing participants']
+    images:[
+      ['./project-1-opt.jpg','Roland Berger event lobby'],
+      ['./project-1b-opt.jpg','Digital venue'],
+      ['./project-1c-opt.jpg','Lights representing participants']
     ],
     name:'Roland Berger — Virtual Event Platform',role:'Demodern · Lead Developer',
     intro:'An online event venue where visitors could see one another moving between sessions as little wisps of light.',
@@ -45,9 +45,9 @@ export const projects=[
     tech:['JavaScript','Three.js','WebSockets','React','Strapi'],link:'https://demodern.de/projekte/roland-berger-virtual-event'
   },
   {
-    fallback:6, images:[
-      ['project-9.jpg','KNIPEX mobile catalog'],
-      ['project-9a.jpg','Guided tool search']
+    images:[
+      ['./project-9.jpg','KNIPEX mobile catalog'],
+      ['./project-9a.jpg','Guided tool search']
     ],
     name:'KNIPEX App',role:'Demodern · Full-stack Developer',
     intro:'A mobile guide that narrows a catalog of pliers down to the tool that fits a particular job.',
@@ -55,10 +55,10 @@ export const projects=[
     tech:['React Native','Zoovu','Strapi'],link:'https://apps.apple.com/de/app/knipex/id1611568540'
   },
   {
-    fallback:0, images:[
-      ['project-2b-opt.jpg','Hamburg port model'],
-      ['project-2b.webp','Projection across the model'],
-      ['project-2c.webp','Simulated tidal currents']
+    images:[
+      ['./project-2b-opt.jpg','Hamburg port model'],
+      ['./project-2b.webp','Projection across the model'],
+      ['./project-2c.webp','Simulated tidal currents']
     ],
     name:'Discovery Dock — Harbor Model',role:'Demodern · Senior Developer',
     intro:'How do you make a tide visible? In Hamburg, live vessel data and projected currents brought a physical model of the harbor to life.',
@@ -66,10 +66,10 @@ export const projects=[
     tech:['Unity','Node.js','MongoDB'],link:'https://www.demodern.de/de/projekte/discovery-dock-museum'
   },
   {
-    fallback:7, images:[
-      ['project-4a-opt.jpg','RealScan in the browser'],
-      ['project-4b-opt.jpg','Scanned object with realistic materials'],
-      ['project-4-opt.jpg','Surface inspection with matcap shading']
+    images:[
+      ['./project-4a-opt.jpg','RealScan in the browser'],
+      ['./project-4b-opt.jpg','Scanned object with realistic materials'],
+      ['./project-4-opt.jpg','Surface inspection with matcap shading']
     ],
     name:'ZEISS RealScan — 3D Web Viewer',role:'Demodern · Lead Developer',
     intro:'A web viewer for inspecting scanned objects under consistent lighting, later adapted for trying on eyewear.',
@@ -77,10 +77,10 @@ export const projects=[
     tech:['JavaScript','PlayCanvas','WebGL'],link:'https://www.zeiss.de/vision-care/weitere-produkte/virtuelle-fassungsanprobe.html'
   },
   {
-    fallback:8, images:[
-      ['project-3-opt.jpg','NetDirector showroom'],
-      ['project-3b-opt.jpg','View from inside the car'],
-      ['project-3a-opt.jpg','Vehicle customization']
+    images:[
+      ['./project-3-opt.jpg','NetDirector showroom'],
+      ['./project-3b-opt.jpg','View from inside the car'],
+      ['./project-3a-opt.jpg','Vehicle customization']
     ],
     name:'NetDirector® Experience',role:'VisCircle · Lead Developer',
     intro:'A vehicle showroom in a browser. Visitors could open the doors, try the lights and look around from the driver’s seat.',
@@ -88,7 +88,7 @@ export const projects=[
     tech:['Python','TypeScript','Angular','Blender','WebGL']
   },
   {
-    fallback:null, images:[
+    images:[
       ['./assassins-creed-identity.jpg','A hooded assassin duels a guard in a fortress courtyard'],
       ['./assassins-creed-identity-rome.jpg','An assassin dives above Rome with the Colosseum in the distance'],
       ['./assassins-creed-identity-rooftops.webp','Jacopo runs across tiled rooftops toward a mission marker']
@@ -99,10 +99,10 @@ export const projects=[
     tech:['Unity','C#','Shaders']
   },
   {
-    fallback:2, images:[
-      ['project-5-opt.jpg','Black Prophecy gameplay'],
-      ['project-5a-opt.jpg','Ships in combat'],
-      ['project-5b-opt.jpg','Shadows in the game engine']
+    images:[
+      ['./project-5-opt.jpg','Black Prophecy gameplay'],
+      ['./project-5a-opt.jpg','Ships in combat'],
+      ['./project-5b-opt.jpg','Shadows in the game engine']
     ],
     name:'Black Prophecy',role:'Reakktor Media · Graphics Programmer',
     intro:'Space battles put tiny fighters and vast structures in the same frame. Keeping shadows convincing at both scales became part of my job.',

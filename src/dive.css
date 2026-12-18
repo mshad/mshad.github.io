@@ -96,8 +96,8 @@ h3{font-size:clamp(35px,3.7vw,72px);line-height:1.02;letter-spacing:-.055em}
 .art{position:relative}
 .art img:not(.loaded){position:absolute;inset:0;opacity:0}
 .art img:only-child{aspect-ratio:auto}
-.art:not(:has(.loaded,canvas)){aspect-ratio:1.16}
-.art>canvas{grid-column:1/-1;aspect-ratio:4/3}
+.art:not(:has(.loaded)){aspect-ratio:1.16}
+.feature>.description:only-child{grid-column:1/-1}
 .art>.loaded:nth-child(1 of .loaded),.art>.loaded:nth-child(2 of .loaded):nth-last-child(1 of .loaded){grid-column:1/-1}
 .description{min-width:0}
 .description h3{text-wrap:balance;overflow-wrap:anywhere}
