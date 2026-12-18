@@ -12,9 +12,11 @@ export function mantis(cloud:Cloud, bindings:number[], width:number, firstJoint:
   const {random,noise}=cloud
   const size=Math.min(.00275,width*.00176)
   const base=width<2.4?.754:.765
-  const dark:Vec=[5,15,23],sea:Vec=[18,157,137],blue:Vec=[17,162,200]
-  const white:Vec=[202,231,227],amber:Vec=[224,142,40],red:Vec=[201,57,29]
-  const gold:Vec=[207,171,89],plum:Vec=[86,27,29],ivory:Vec=[233,218,180]
+  const dark:Vec=[5,15,23],navy:Vec=[9,12,56],blue:Vec=[24,68,198]
+  const white:Vec=[202,231,227],amber:Vec=[189,113,35],red:Vec=[246,12,40]
+  const gold:Vec=[207,171,89],plum:Vec=[79,8,53],ivory:Vec=[233,218,180]
+  const pearl:Vec=[245,248,255],silver:Vec=[147,184,232],olive:Vec=[95,106,38]
+  const slate:Vec=[61,84,124],deepSlate:Vec=[21,30,50]
   // Keep the rig in local space until posing. Preserve the painter's order
   // in the source depths, with the folded clubs in front of the mouthparts.
   const depth=.69,unit=size*(1-depth/4.5)
@@ -76,11 +78,15 @@ export function mantis(cloud:Cloud, bindings:number[], width:number, firstJoint:
   // The telson and paired uropods flatten into a short, splayed fan.
   for(let i=-2;i<=2;i++){
     const ex=217-5*i*i,ey=151+i*11
-    shell([137,127],[176,125+i*10],[ex,ey],-33-i*i,9,
-      (t,u)=>mix(mix([15,40,44],sea,.49+.18*cos(22*u)),plum,t**3),.37)
+    shell([137,127],[176,125+i*10],[ex,ey],-33-i*i,9,(t,u)=>{
+      const patch=((t-.7)/.24)**2+(u/.68)**2
+      if(patch<1)return navy
+      if(patch<1.24)return blue
+      return mix(mix(silver,olive,.3+.35*cos(9*u)),red,(t-.44)*6)
+    },.37)
     for(let j=0;j<13;j++){
       const y=ey+j*.7-4
-      mark([ex-5,y,-27],[ex+3+noise(),y+i*1.5,-27],.32,mix(amber,plum,.64),.54)
+      mark([ex-5,y,-27],[ex+3+noise(),y+i*1.5,-27],.32,red,.79)
     }
   }
   // Overlapping saddle-shaped plates. The upper, lit surface curves
@@ -101,10 +107,12 @@ export function mantis(cloud:Cloud, bindings:number[], width:number, firstJoint:
         const t=k/23,p=plate(u,t)
         const patch=sin(14*t+phase+5*u)*cos(16*u+sin(7*t))
         const fleck=sin(37*u+phase+2*t)*sin(11*t+u)
-        const pigment=mix([12,38,47],[30,153,134],.47+.28*patch+.16*fleck)
-        const seam=mix(plum,amber,.32+.33*cos(7*u+phase))
-        const tone=t>.92?seam:patch>.63?dark:patch>.54?mix(amber,pigment,.57):pigment
-        const light=.37-.38*u+.17*sin(PI*t)+.17*noise()
+        const enamel=mix(silver,[242,228,208],.4+.22*patch+.13*fleck-.26*u)
+        const pigment=mix(enamel,[48,91,178],.58*u+.09*fleck)
+        const seam=mix(navy,amber,.38+.32*cos(7*u+phase))
+        const spot=((t-.63)/.15)**2+((u-.09-.04*sin(phase))/.16)**2
+        const tone=t>.91?seam:spot<1?mix(navy,olive,spot):mix(pigment,pearl,.36*sin(PI*t))
+        const light=.56-.3*u+.2*sin(PI*t)+.12*noise()
         const c=mix(mix(dark,tone,light),white,.13*Math.exp(-62*(u+.62)**2)*(.5+.5*patch))
         mark(p,last,.98,c,.96)
         if(random()<.18)mark([p[0],p[1],p[2]+1.5],p,.45,mix(c,gold,random()*.42),.63)
@@ -114,9 +122,10 @@ export function mantis(cloud:Cloud, bindings:number[], width:number, firstJoint:
   }
   shell([-43,59],[29,-8],[85,119],24,41,(t,u)=>{
     const spots=sin(t*39+u*5)*cos(14*u+sin(t*20))
-    return mix([12,54,63],spots>.5?amber:sea,.68+.28*cos(t*21))
+    const shellColor=mix(pearl,olive,.12+.53*t+.12*cos(t*21))
+    return spots>.46?mix([56,23,16],amber,spots-.45):spots>.19?pearl:shellColor
   })
-  shell([0,31],[0,111],[23,154],51,38,(t,u)=>mix(dark,plum,.52+.34*cos(41*t-5*u*u)+.19*u))
+  shell([0,31],[0,111],[23,154],51,38,(t,u)=>mix(navy,plum,.52+.34*cos(41*t-5*u*u)+.19*u))
   shell([0,48],[0,59],[0,73],89,10,(t,u)=>Math.abs(u)>.77?plum:dark)
 
   // The visible pleopods fold back under the abdomen, behind the legs.
@@ -124,7 +133,7 @@ export function mantis(cloud:Cloud, bindings:number[], width:number, firstJoint:
     const x=58+19*i,y=116+i*6
     joint=paddles+i/4
     shell([x,y],[x+5,y+20],[x+30,y+14],20-i*2,8,
-      (t,u)=>mix([16,41,50],sea,.22+.38*t+.16*cos(u*18)))
+      (t,u)=>mix(navy,red,.06+.44*t+.19*cos(u*18)))
   }
 
   for(const s of [-1,1]){
@@ -141,9 +150,10 @@ export function mantis(cloud:Cloud, bindings:number[], width:number, firstJoint:
       mark([toe[0]-s*36,toe[1],depth-4],[toe[0],toe[1],depth-4],4,dark,.34)
       joint=legs+2*(side*walkingPairs+i)
       feet.push({hip:[x,y],knee,toe,side:s,index:i,id:joint})
-      shell([x,y], [x+s*17,y-5],knee,depth,5.6,t=>t>.83?red:mix(plum,red,.72*t),.31)
+      shell([x,y], [x+s*17,y-5],knee,depth,5.6,t=>mix(pearl,plum,(t-.31)*2.1),.31)
       joint++
-      shell(knee,[ankle[0],y+22],ankle,depth,3.2,t=>mix(plum,red,.27+.61*t+.14*cos(t*19)),.23)
+      shell(knee,[ankle[0],y+22],ankle,depth,3.2,(t,u)=>
+        mix(mix(navy,plum,.7),red,.11+.57*t+.17*cos(t*16)+.28*u*u),.23)
       shell(ankle,[ankle[0]+s*7,toe[1]-2],toe,depth,2.3,t=>mix(red,plum,t**3),.38)
       for(const [px,py] of [knee,ankle]){
         shell([px-2,py-2],[px,py],[px+2,py+2],depth+2,2.4,t=>mix(red,plum,t))
@@ -164,9 +174,9 @@ export function mantis(cloud:Cloud, bindings:number[], width:number, firstJoint:
       joint=mouth+side*feedingPairs+i
       maxillipeds.push({root,fold,tip,side:s,index:i,id:joint})
       shell(root,[s*(22+i*2),y+12],fold,z,4+i*.35,t=>
-        i===0 && t>.61?ivory:mix(i<2?amber:plum,red,.32+.65*t))
+        t<.34||t>.71?pearl:mix(olive,plum,.35+.55*t))
       joint=tips+joint-mouth
-      shell(fold,[s*4,y+16],tip,z+5,3.2,t=>mix(red,i<2?ivory:plum,t))
+      shell(fold,[s*4,y+16],tip,z+5,3.2,t=>mix(red,i<2?pearl:plum,t))
       for(let j=0;j<5;j++){
         mark([s*(3+j),y+10+j,z+7],[s*(1+j),y+5+j+noise()*3,z+8],.28,gold,.53)
       }
@@ -175,21 +185,20 @@ export function mantis(cloud:Cloud, bindings:number[], width:number, firstJoint:
     // the striking surface, tucked just outside the feeding limbs.
     joint=arms+side*3
     shell([s*28,62],[s*61,77],[s*50,128],119,11.8,(t,u)=>
-      Math.abs(u)>.85?gold:mix([105,32,22],[238,111,39],.2+.65*t+.3*cos(u*5)),.39)
+      Math.abs(u)>.78?red:cos(17*t+u*2)>.65?pearl:mix(navy,olive,.5+.36*cos(u*5)),.39)
     joint++
-    shell([s*50,119],[s*50,128],[s*50,137],124,9,t=>mix(amber,red,t))
+    shell([s*50,119],[s*50,128],[s*50,137],124,9,t=>mix(pearl,red,t))
     shell([s*50,128],[s*32,110],[s*34,80],130,10,(t,u)=>
-      Math.abs(u)>.8?amber:mix(plum,red,.35+.65*t+.22*cos(6*u)),.32)
+      Math.abs(u)>.72?red:mix(plum,red,.3+.58*t+.22*cos(6*u)),.32)
     joint++
     shell([s*33,65],[s*34,80],[s*36,96],146,11.5,(t,u)=>{
       const spots=sin(14*t+u*5)*cos(8*u-6*t)
-      const shellColor=mix(red,[203,114,36],.52+.43*cos(6*u+3*t))
-      return mix(shellColor,ivory,1.8-2.7*t+.82*spots)
+      return spots>.32?mix(olive,navy,spots):mix(pearl,silver,.18+.48*u*u)
     },.41)
     mark([s*30,70,156],[s*26,76,156],.7,white,.64)
     joint=body
 
-    // Broad antennal scales. Fine scarlet setae extend past the gold seam.
+    // Green antennal scales with indigo tips, a pale seam and scarlet fringe.
     const paddle=(t:number,u:number):Vec=>{
       const w=18.5*Math.pow(sin(PI*t),.51)*(.7+.5*t)
       const dx=47-34*t,dy=6+48*t,l=Math.hypot(dx,dy)
@@ -202,8 +211,8 @@ export function mantis(cloud:Cloud, bindings:number[], width:number, firstJoint:
       for(let j=1;j<=38;j++){
         const t=j/38,p=paddle(t,u)
         const f=t+.045*u+.024*noise()
-        const hue=mix([17,119,87],[208,192,42],.96-13*(f-.4)**2-.48*u*u+.29*noise())
-        const c=mix(hue,[20,23,42],(f-.62)*7)
+        const hue=mix([10,99,34],[125,232,42],.92-7*(f-.37)**2-.42*u*u+.29*noise())
+        const c=Math.abs(u)>.91?red:Math.abs(u)>.82?pearl:mix(hue,navy,(f-.5+.13*u*u)*7)
         const sheen=.16*Math.max(0,cos(u*3-.6))**9*(1-t)
         const shade=.79+.11*u+.16*noise()+.06*cos(33*u+f*6)
         mark(p,last,.8,mix(mix(dark,c,shade),white,sheen+(.18-f)*3),.82)
@@ -219,17 +228,17 @@ export function mantis(cloud:Cloud, bindings:number[], width:number, firstJoint:
       const h=length*u*s/Math.hypot(dx,dy)
       const hair:Vec=[p[0]+h*dy,p[1]-h*dx,106]
       const mid:Vec=[(p[0]+hair[0])/2,(p[1]+hair[1])/2,106]
-      mark(p,mid,.71,mix(plum,red,.36+.6*random()),.81)
-      mark(hair,mid,.33,red,.73)
+      mark(p,mid,.71,mix(plum,red,.65+.35*random()),.94)
+      mark(hair,mid,.33,red,.91)
     }
-    shell([0,39],[s*26,24],[s*40,37],116,5.5,t=>cos(25*t)>.6?ivory:sea)
+    shell([0,39],[s*26,24],[s*40,37],116,5.5,t=>cos(25*t)>.25?navy:pearl)
 
     // Each eye and each forked feeler rotates around its own root.
     joint=eyes+side
     const ex=s*17,ey=s<0?1:-4
-    shell([0,32],[s*7,16],[ex,ey],125,8.5,t=>mix(blue,[16,57,85],t))
+    shell([0,32],[s*7,16],[ex,ey],125,8.5,t=>mix(slate,deepSlate,t))
     shell([ex,ey-6],[s*14,ey+5],[s*12,ey+19],131,12,
-      (t,u)=>mix([10,46,68],blue,.9+.35*s*u-t*.6),.42)
+      (t,u)=>mix(deepSlate,slate,.9+.35*s*u-t*.6),.42)
     // Sample a smooth dome so the pale midband follows the curvature of
     // the eye. Keep the two small dark spots separate from the band.
     for(let i=-12;i<=12;i++){
@@ -238,9 +247,9 @@ export function mantis(cloud:Cloud, bindings:number[], width:number, firstJoint:
         const w=v*j/12.5,h=Math.sqrt(1-u*u-w*w)
         const p:Vec=[ex+13.5*u,ey+11.8*w,138+13*h]
         const light=.12+.77*h-.18*u-.16*w+.068*noise()
-        const pink=mix([77,40,49],[225,152,142],light)
+        const dome=mix(navy,[213,223,255],light)
         const sheen=.37*Math.max(0,h+.23*u-.22*w)**30
-        mark(p,p,1.02,mix(pink,[239,214,186],sheen),.96)
+        mark(p,p,1.02,mix(dome,pearl,sheen),.96)
       }
     }
     for(let j=-2;j<=2;j++){
@@ -249,7 +258,7 @@ export function mantis(cloud:Cloud, bindings:number[], width:number, firstJoint:
         const u=.93*i/15,w=-s*.32*u+.13*(1-u*u)+j*.086
         const h=Math.sqrt(Math.max(0,1-u*u-w*w))
         const p:Vec=[ex+13.5*u,ey+11.8*w,139+13*h]
-        if(prev)mark(p,prev,.39,j%2?[117,59,61]:[209,161,142],.89)
+        if(prev)mark(p,prev,.39,j%2?navy:silver,.89)
         prev=p
       }
     }
@@ -257,10 +266,10 @@ export function mantis(cloud:Cloud, bindings:number[], width:number, firstJoint:
       const p:Vec=[ex-s*5,ey+y+2,153]
       mark(p,p,.71,[37,20,20])
     }
-    mark([ex+4,ey-6,152],[ex+7,ey-8,152],.68,ivory,.73)
+    mark([ex+4,ey-6,152],[ex+7,ey-8,152],.68,pearl,.88)
     joint=feelers+side
     shell([s*7,34],[s*40,16],[s*79,-7],127,2.9,t=>
-      cos(t*25)>.88?ivory:mix(blue,amber,(t-.3)*7),.2)
+      cos(t*25)>.28?pearl:mix(blue,olive,(t-.3)*7),.2)
     // Fine sensory threads sweep past the outer edge of each scale.
     for(let i=0;i<2;i++){
       let prev:Vec=[s*33,33,128]
@@ -283,7 +292,7 @@ export function mantis(cloud:Cloud, bindings:number[], width:number, firstJoint:
     }
     joint=body
   }
-  shell([0,16],[-1,39],[0,55],136,7.5,mix(blue,sea,.4))
+  shell([0,16],[-1,39],[0,55],136,7.5,mix(slate,deepSlate,.4))
   // A brief flash, a turbulent pocket of water and a trail of bubbles.
   const fxDepth=164,ice:Vec=[120,187,198]
   function radial(a:number,r:number):Vec{
@@ -324,8 +333,8 @@ export function mantis(cloud:Cloud, bindings:number[], width:number, firstJoint:
     }
   }
   // Travel in model units so stride length and reach scale with the reef.
-  // Leave room for the tail on the right and the leading antenna on the left.
-  const limit=Math.min(width*.26/size,width/(2*size)-222)
+  // Reserve a foot's reach on either side of the sandy channel.
+  const limit=Math.min(width*.26/size,width*.30/size-120)
   const clamp=(n:number)=>Math.max(0,Math.min(1,n))
   function ease(t:number){
     const f=clamp(t)

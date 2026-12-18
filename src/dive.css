@@ -138,10 +138,11 @@ h3{font-size:clamp(35px,3.7vw,72px);line-height:1.02;letter-spacing:-.055em}
 #tools article{border-top:1px solid var(--rule);padding:24px 0}
 #tools h3{font-size:clamp(24px,2.1vw,40px);font-weight:500;letter-spacing:-.04em}
 #tools p{margin-bottom:0}
-#reef,#shrimp{position:absolute;bottom:0;height:40svh;pointer-events:none;mask-image:linear-gradient(transparent,black 24%,black 78%,#0007 100%)}
-#reef{left:calc(-1 * var(--edge));width:100vw}
-#shrimp{left:calc(50vw - var(--edge));width:min(100vw,58svh);transform:translateX(-50%)}
-#contact{min-height:100svh;padding:calc(var(--chapter-gap)*.65) 0 33svh}
+#reef,#meadow,#shrimp{position:absolute;bottom:0;pointer-events:none}
+#reef,#meadow{left:calc(-1 * var(--edge));width:100vw;height:50svh;mask-image:linear-gradient(transparent,black 16%,black 86%,#0007)}
+#reef{background:radial-gradient(ellipse 42% 60% at 52% 54%,#07436c99,transparent)}
+#shrimp{left:calc(50vw - var(--edge));width:min(100vw,58svh);height:40svh;transform:translateX(-50%);mask-image:linear-gradient(transparent,black 24%,black 78%,#0007)}
+#contact{min-height:100svh;padding:calc(var(--chapter-gap)*.65) 0 42svh}
 .last{position:relative;text-shadow:0 2px 14px #001326}
 .last::before{content:"";position:absolute;inset:-15% 40% -32% -12vw;background:radial-gradient(ellipse at 34% 50%,#010d1ae6,transparent 71%);z-index:-1;pointer-events:none}
 #contact footer{isolation:isolate;text-shadow:0 1px 5px #000;color:#e3f7ff}

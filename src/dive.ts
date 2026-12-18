@@ -8,7 +8,7 @@ import { barreleye, escapeMotion, type Escape } from './barreleye.js'
 import { bathydevius } from './bathydevius.js'
 import { bloodBelly } from './blood-belly.js'
 import { swimmer } from './swimmer.js'
-import { reef } from './reef.js'
+import { seabedScene } from './seabed.js'
 import { shrimpView } from './shrimp-view.js'
 
 const get = (id:string)=>document.getElementById(id)!
@@ -177,9 +177,10 @@ let pointerX=0,pointerY=0,turnTarget=0
 let scrollPosition=scrollY,scrollSpeed=0
 let restX=0,restY=0
 let seabed=get('reef') as HTMLCanvasElement
+let meadow=get('meadow') as HTMLCanvasElement
 const shrimp=get('shrimp') as HTMLCanvasElement
 let renderShrimp:ReturnType<typeof shrimpView>|undefined
-let renderReef:ReturnType<typeof reef>|undefined,lastReef=-Infinity
+let renderBed:ReturnType<typeof seabedScene>|undefined,lastBed=-Infinity
 let reefWorker:Worker|undefined,reefBusy=false
 let stimulus:{x:number,y:number,until:number,press:number,touch:boolean,mouse:boolean}|undefined
 let caughtAt:typeof stimulus
@@ -213,36 +214,43 @@ document.documentElement.addEventListener('pointerleave',e=>{
   if(e.pointerType!=='touch')clearStimulus()
 })
 function drawShrimp(){
-  const rect=seabed.getBoundingClientRect()
-  if(!rect.width || !rect.height)return
-  const aspect=rect.width/rect.height
+  // The reef spans the viewport, but the animal has its own shorter stage.
+  const {left,width}=seabed.getBoundingClientRect()
+  const {top,height}=shrimp.getBoundingClientRect()
+  if(!width || !height)return
+  const aspect=width/height
   // After a mouse stops moving, let the shrimp resume wandering. It can
   // still encounter the stationary pointer as it crosses the seabed.
   const target=stimulus && (!stimulus.touch || time<stimulus.until) ? {
-    x:(stimulus.x-rect.left-rect.width/2)/rect.height,
-    y:(stimulus.y-rect.top)/rect.height,
+    x:(stimulus.x-left-width/2)/height,
+    y:(stimulus.y-top)/height,
     press:stimulus.press,
     resting:time>=stimulus.until
   }:undefined
   renderShrimp??=shrimpView(shrimp,captureCursor)
-  renderShrimp(time,aspect,rect.height,target,reduced.matches)
+  renderShrimp(time,aspect,height,target,reduced.matches)
 }
-function drawReef(now:number){
-  if(reefBusy)return
-  const ratio=Math.min(2,devicePixelRatio,3600/seabed.clientWidth)
+function drawSeabed(now:number){
+  if(reefBusy||now-lastBed<33)return
+  const area=seabed.clientWidth*seabed.clientHeight
+  const ratio=Math.min(2,devicePixelRatio,3600/seabed.clientWidth,Math.sqrt(3_000_000/area))
   const width=Math.round(seabed.clientWidth*ratio),height=Math.round(seabed.clientHeight*ratio)
   if(!width||!height)return
-  lastReef=now
-  const view={time,width,height}
-  if(!reefWorker && !renderReef && typeof Worker!=='undefined' && seabed.transferControlToOffscreen){
+  lastBed=now
+  const view={time,width,height,gentle:reduced.matches}
+  if(!renderBed && !reefWorker && typeof Worker!=='undefined' && seabed.transferControlToOffscreen){
     const fallback=()=>{
       reefWorker?.terminate()
       reefWorker=undefined
-      const fresh=seabed.cloneNode(false) as HTMLCanvasElement
-      seabed.replaceWith(fresh)
-      seabed=fresh
-      renderReef=reef(fresh)
+      function replace(canvas:HTMLCanvasElement){
+        const fresh=canvas.cloneNode(false) as HTMLCanvasElement
+        canvas.replaceWith(fresh)
+        return fresh
+      }
+      seabed=replace(seabed)
+      meadow=replace(meadow)
       reefBusy=false
+      renderBed=seabedScene(seabed,meadow)
       update()
     }
     try{
@@ -250,8 +258,9 @@ function drawReef(now:number){
       reefWorker.onmessage=()=>{reefBusy=false}
       reefWorker.onerror=fallback
       const canvas=seabed.transferControlToOffscreen()
+      const life=meadow.transferControlToOffscreen()
       reefBusy=true
-      reefWorker.postMessage({canvas,...view},[canvas])
+      reefWorker.postMessage({canvas,life,...view},[canvas,life])
       return
     }catch{fallback()}
   }
@@ -259,8 +268,8 @@ function drawReef(now:number){
     reefBusy=true
     reefWorker.postMessage(view)
   }else{
-    renderReef??=reef(seabed)
-    renderReef(time,width,height)
+    renderBed??=seabedScene(seabed,meadow)
+    renderBed(time,width,height,view.gentle)
   }
 }
 function measure(){
@@ -552,9 +561,9 @@ function animate(now:number){
   const barreleyePose=swimBarreleye(scrollPosition,dt,gentle)
   swimSlug(scrollPosition,gentle)
   const remaining=end-y
-  const warmReef=remaining<height*1.35 && !reefWorker && !renderReef
-  if(warmReef || remaining<height*.42){
-    if(warmReef || now-lastReef>=32)drawReef(now)
+  const warmReef=remaining<height*1.35 && !reefWorker && !renderBed
+  if(warmReef || remaining<height*.52){
+    drawSeabed(now)
     drawShrimp()
   }
   // Let the turn lead a gentle rightward drift as the fish sinks.
