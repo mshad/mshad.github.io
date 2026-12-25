@@ -114,6 +114,8 @@ export function terrain(canvas:HTMLCanvasElement|OffscreenCanvas,w:number,h:numb
   // scanline. Light catches the back of a rise and falls off in front.
   const cols=128
   const heights=new Float32Array(cols+1),slopes=new Float32Array(cols+1)
+  // The light falls off across the frame by the same amount on every row.
+  const light=Float64Array.from({length:w},(_,i)=>1-((i/w-.5)*2)**4)
   for(let j=Math.floor(h*.51);j<h;j++){
     const y=j/h
     for(let i=0;i<=cols;i++){
@@ -127,8 +129,7 @@ export function terrain(canvas:HTMLCanvasElement|OffscreenCanvas,w:number,h:numb
       const slope=slopes[p]*(1-f)+slopes[p+1]*f
       const t=clamp((y+lift-.56)*2.1)
       const brightness=.22+.64*sin(t*3.1)+.31*slope+1.6*lift
-      const light=1-((i/w-.5)*2)**4
-      const sand=(brightness+(.035+.055*t)*grain())*light
+      const sand=(brightness+(.035+.055*t)*grain())*light[i]
       const k=(j*w+i)*4
       pixels[k]=4+42*sand
       pixels[k+1]=12+76*sand

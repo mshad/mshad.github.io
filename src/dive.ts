@@ -182,6 +182,7 @@ const shrimp=get('shrimp') as HTMLCanvasElement
 let renderShrimp:ReturnType<typeof shrimpView>|undefined
 let renderBed:ReturnType<typeof seabedScene>|undefined,lastBed=-Infinity
 let reefWorker:Worker|undefined,reefBusy=false
+let canRenderReefOffscreen=typeof Worker!=='undefined' && typeof seabed.transferControlToOffscreen==='function'
 let stimulus:{x:number,y:number,until:number,press:number,touch:boolean,mouse:boolean}|undefined
 let caughtAt:typeof stimulus
 function captureCursor(caught:boolean){
@@ -238,7 +239,7 @@ function drawSeabed(now:number){
   if(!width||!height)return
   lastBed=now
   const view={time,width,height,gentle:reduced.matches}
-  if(!renderBed && !reefWorker && typeof Worker!=='undefined' && seabed.transferControlToOffscreen){
+  if(!renderBed && !reefWorker && canRenderReefOffscreen){
     const fallback=()=>{
       reefWorker?.terminate()
       reefWorker=undefined
@@ -250,7 +251,7 @@ function drawSeabed(now:number){
       seabed=replace(seabed)
       meadow=replace(meadow)
       reefBusy=false
-      renderBed=seabedScene(seabed,meadow)
+      canRenderReefOffscreen=false
       update()
     }
     try{
@@ -262,7 +263,7 @@ function drawSeabed(now:number){
       reefBusy=true
       reefWorker.postMessage({canvas,life,...view},[canvas,life])
       return
-    }catch{fallback()}
+    }catch{fallback();return}
   }
   if(reefWorker){
     reefBusy=true
@@ -561,11 +562,12 @@ function animate(now:number){
   const barreleyePose=swimBarreleye(scrollPosition,dt,gentle)
   swimSlug(scrollPosition,gentle)
   const remaining=end-y
-  const warmReef=remaining<height*1.35 && !reefWorker && !renderBed
-  if(warmReef || remaining<height*.52){
-    drawSeabed(now)
-    drawShrimp()
-  }
+  const reefVisible=remaining<height*.52
+  const nearReef=remaining<height*1.35
+  // Paint one frame in the worker at startup, then pause until the reef enters view.
+  // Keep the main-thread fallback and shrimp setup out of the initial page load.
+  if(reefVisible || (!reefWorker && !renderBed && (canRenderReefOffscreen || nearReef)))drawSeabed(now)
+  if(reefVisible || (nearReef && !renderShrimp))drawShrimp()
   // Let the turn lead a gentle rightward drift as the fish sinks.
   const scale=1-.22*leave
   const sway=(dx*.014+.0112*Math.cos(time*.49))*scale
