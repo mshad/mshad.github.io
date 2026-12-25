@@ -185,7 +185,7 @@ footer a{gap:10px;color:var(--foam)}
   h2,#about h2{font-size:clamp(40px,10.8vw,76px)}
   .sticky{position:relative;top:0}
   .portrait{width:min(100%,390px);aspect-ratio:1;object-position:25% top;margin-top:12px}
-  #blood-belly{position:static;float:right;width:min(44vw,215px);margin:0 0 8px 10px}
+  #blood-belly{position:static;display:block;width:min(100%,420px);margin-inline:auto}
   #career{margin-top:16px}
   #tools article{padding:22px 0}
   #contact h2{font-size:16vw}
