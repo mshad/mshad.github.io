@@ -340,26 +340,22 @@ export function mantis(cloud:Cloud, bindings:number[], width:number, firstJoint:
     const f=clamp(t)
     return f*f*(3-2*f)
   }
-  let last:number|undefined,clock=0,wait=.85,goal=0,x=0,speed=0,yaw=0
+  let startTime:number|undefined,tick=0,wait=.85,goal=0,x=0,speed=0,yaw=0
   let gaze=0,alertness=0
   let strike:ShrimpTarget|undefined,started=-3,arm=1
   // Stretch the feeding sequence after contact, keeping the strike at full speed.
   const captureAt=.35,feedingDurationScale=1.6
   const recoveryAt=captureAt+(1.55-captureAt)*feedingDurationScale
   let armed=true,lastPress=0,feeding=false
-  return (pose:Float32Array,time:number,target?:ShrimpTarget,gentle=false)=>{
-    const dt=Math.min(.12,time-(last??time))
-    last=time
-    clock+=dt
-    const follow=(rate:number)=>1-Math.exp(-rate*dt)
-    // Match the reef camera, including the narrower portrait projection.
-    const scale=Math.min(width,width<1?.84/.94:1)
-    const cy=width<1?.44:.47
-    const floor=base-100*size
-    const cursor=target && {
-      x:target.x/scale/size+37,
-      y:((target.y-cy)/scale+ .47-floor)/size
-    }
+  // Match the reef camera, including the narrower portrait projection.
+  const scale=Math.min(width,width<1?.84/.94:1)
+  const cy=width<1?.44:.47
+  const floor=base-100*size
+  const pace=178,hz=120,dt=1/hz
+  const follow=(rate:number)=>1-Math.exp(-rate*dt)
+  const feedingAge=(t:number)=>t<=captureAt?t:captureAt+(t-captureAt)/feedingDurationScale
+  const eatingAt=(age:number)=>ease((age-.44)/.21)*(1-ease((age-1.28)/.24))
+  function advance(clock:number,target?:ShrimpTarget,cursor?:ShrimpTarget){
     const dx=cursor?cursor.x-x:0
     const aware=cursor && !target?.resting && Math.abs(cursor.y)<210 && Math.abs(dx)<420
     // Measure reach from the turned chest. The clubs can swing above
@@ -374,20 +370,10 @@ export function mantis(cloud:Cloud, bindings:number[], width:number, firstJoint:
       arm=Math.abs(dx)<9?-arm:Math.sign(dx)
       armed=false
     }
-    const elapsed=clock-started,impact=elapsed-.26
-    const age=elapsed<=captureAt?elapsed:captureAt+(elapsed-captureAt)/feedingDurationScale
+    const age=feedingAge(clock-started)
     // Track through the wind-up, then finish the action even after a tap ends.
     if(age<.2 && reach<1.06)strike=cursor
     if(age>=1.55)strike=undefined
-    // Load slowly, accelerate into contact, then hold the club on target
-    // for 85 ms while the recoil travels through the body and antennae.
-    const wind=ease(age/.2)
-    const punch=clamp(1+impact/.06)**2*(1-ease((impact-.085)/.16))
-    const recoil=impact>0 && impact<.4 && !gentle?sin(54*impact)*Math.exp(-11*impact):0
-    const crouch=wind*(1-ease((age-.2)/.08))
-    const brace=wind*(1-ease((age-1.24)/.31))
-    const eat=ease((age-.44)/.21)*(1-ease((age-1.28)/.24))
-    const chew=eat*sin((age-.62)*PI*10)
     // Attention changes the destination, never the cruising speed. Finish
     // each crossing before starting the idle timer.
     if(strike || aware){
@@ -400,7 +386,7 @@ export function mantis(cloud:Cloud, bindings:number[], width:number, firstJoint:
         wait=1.1
       }
     }
-    const pace=178,acceleration=1400,remaining=goal-x
+    const acceleration=1400,remaining=goal-x
     // Include this frame's travel in the stopping distance.
     const change=acceleration*dt
     const brakingSpeed=Math.sqrt(2*acceleration*Math.abs(remaining)+change*change)-change
@@ -415,11 +401,35 @@ export function mantis(cloud:Cloud, bindings:number[], width:number, firstJoint:
     // The eyes acquire a target gradually. The longer antennae settle
     // more slowly, even when a pointer leaves the reef between frames.
     const focus=strike??(aware?cursor:undefined)
-    const look=focus?Math.tanh((focus.x-x)/110)*(1-eat):0
+    const look=focus?Math.tanh((focus.x-x)/110)*(1-eatingAt(age)):0
     gaze+=(look-gaze)*follow(6)
     alertness+=((aware?1:0)-alertness)*follow(4)
     const turn=focus ? .34*look : .32*Math.tanh(speed/62)+.035*(1-walking)*sin(clock*1.72)
     yaw+=(turn-yaw)*follow(6)
+  }
+  return (pose:Float32Array,time:number,target?:ShrimpTarget,gentle=false)=>{
+    const cursor=target && {
+      x:target.x/scale/size+37,
+      y:((target.y-cy)/scale+ .47-floor)/size
+    }
+    startTime??=time
+    const clock=time-startTime
+    // Integrate braking and turns at a fixed rate, posing the limbs only once.
+    const end=Math.floor(clock*hz+1e-8)
+    tick=Math.max(tick,end-4*hz)
+    while(tick<end)advance(++tick/hz,target,cursor)
+    const walking=clamp(Math.abs(speed)/pace)
+    const elapsed=clock-started,impact=elapsed-.26
+    const age=feedingAge(elapsed)
+    // Load slowly, accelerate into contact, then hold the club on target
+    // for 85 ms while the recoil travels through the body and antennae.
+    const wind=ease(age/.2)
+    const punch=clamp(1+impact/.06)**2*(1-ease((impact-.085)/.16))
+    const recoil=impact>0 && impact<.4 && !gentle?sin(54*impact)*Math.exp(-11*impact):0
+    const crouch=wind*(1-ease((age-.2)/.08))
+    const brace=wind*(1-ease((age-1.24)/.31))
+    const eat=eatingAt(age)
+    const chew=eat*sin((age-.62)*PI*10)
     const c=cos(yaw),s=sin(yaw)
     const lean=.21*s+arm*(.055*punch-.038*crouch-.053*recoil)
     const strideLength=52,stride=x/strideLength

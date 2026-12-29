@@ -14,7 +14,7 @@ export function escapeMotion(age:number,x:number,y:number,gentle:boolean,compact
     const t=clamp((age-start)/(end-start))
     return t*t*(3-2*t)
   }
-  const travel=gentle?ramp(0,.82):compact?ramp(.04,.66):
+  const travel=gentle?ramp(0,.82):
     .8*ramp(.075,.34)+.16*ramp(.26,.55)+.04*ramp(.49,.81)
   const curl=ramp(0,.075)*(1-ramp(.095,.23))
   const kick=ramp(.055,.16)*(1-ramp(.49,1.15))
@@ -25,7 +25,7 @@ export function escapeMotion(age:number,x:number,y:number,gentle:boolean,compact
   // On a phone the fish fills most of the width. Let it sidestep with
   // a shallow bank instead of turning through a full reverse profile.
   if(compact){
-    return {age,travel,cycle:cycle*.76,side,heading:left?1.02:.42,
+    return {age,travel,cycle,side,heading:left?1.02:.42,
       bank:gentle?0:10*y*turn+side*3*curl,
       dive:y*.45,turn:gentle?0:turn*.62,curl:curl*(gentle?.1:.24),kick:gentle?0:kick*.34}
   }

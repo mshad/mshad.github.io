@@ -14,32 +14,50 @@ export const joints = {
 // adjacent-joint interpolation.
 export const jointCount = 60
 
-// The loaded tip lags behind the flexing arch. Integrate in short steps so
-// a slow render or a pause cannot turn the bounce into a growing oscillation.
-export function lureSpring(){
-  let x=0,y=0,vx=0,vy=0,lastTime:number|undefined,lastYaw=0,lastPitch=0
-  return (time:number,yaw:number,pitch:number,gentle:boolean)=>{
-    const elapsed=time-(lastTime??time)
-    // Water drag opposes the head's angular velocity. A held angle
-    // exerts no force, so the lure returns to its resting shape.
-    const yawRate=elapsed>0?(yaw-lastYaw)/elapsed:0
-    const pitchRate=elapsed>0?(pitch-lastPitch)/elapsed:0
-    lastTime=time
-    lastYaw=yaw
-    lastPitch=pitch
+// Sample the head on a fixed timeline, independently of GPU/worker
+// throughput. Interpolate pointer and scroll input between display frames.
+export function anglerMotion(){
+  const hz=120,h=1/hz
+  let x=0,y=0,vx=0,vy=0,tick=0
+  let lastTime=0,lastTurn=0,lastPitch=0
+  let tickYaw=0,tickPitch=0
+  return (time:number,turn:number,pitch:number,gentle:boolean,amount:number)=>{
+    const idle=gentle?.6:1
+    const yawAt=(t:number,u:number)=>.43*Math.tanh((u+.19*idle*sin(t*.38+.45))/.43)
+    const pitchAt=(t:number,v:number)=>.095*idle*cos(t*.46)+v
+    const end=Math.floor(time*hz+1e-8)
+    // Bound recovery work after a suspended process. Older impulses have
+    // decayed by the end of this window.
+    if(end-tick>4*hz){
+      tick=end-4*hz
+      x=y=vx=vy=0
+    }
+    if(!tick){
+      tickYaw=yawAt(0,lastTurn)
+      tickPitch=pitchAt(0,lastPitch)
+    }
     const strength=gentle?.76:1
-    const driveX=-1.24*strength*Math.tanh(4*yawRate)
-    const driveY=strength*(.85*Math.tanh(5*pitchRate)-.34*driveX*driveX)
-    const dt=Math.min(.12,elapsed)
-    const steps=Math.ceil(dt*120)
-    for(let i=0;i<steps;i++){
-      const h=dt/steps
+    while(tick<end){
+      const t=++tick/hz
+      const f=Math.min(1,(t-lastTime)/(time-lastTime))
+      const yaw=yawAt(t,lastTurn+(turn-lastTurn)*f)
+      const tilt=pitchAt(t,lastPitch+(pitch-lastPitch)*f)
+      const yawRate=(yaw-tickYaw)*hz
+      const pitchRate=(tilt-tickPitch)*hz
+      tickYaw=yaw
+      tickPitch=tilt
+      const driveX=-1.24*strength*Math.tanh(4*yawRate)
+      const driveY=strength*(.85*Math.tanh(5*pitchRate)-.34*driveX*driveX)
       vy+=h*(78*(driveY-y)-6.3*vy)
       vx+=h*(48*(driveX-x)-4.2*vx-1.6*vy)
       x+=h*vx
       y+=h*vy
     }
-    return {x,y}
+    lastTime=time
+    lastTurn=turn
+    lastPitch=pitch
+    return {yaw:.08+amount*yawAt(time,turn),pitch:amount*pitchAt(time,pitch),
+      zoom:.952+amount*.012*sin(time*.52),x:amount*x,y:amount*y}
   }
 }
 

@@ -146,8 +146,8 @@ export function bathydevius(canvas:HTMLCanvasElement|OffscreenCanvas){
   renderer.load(data,weights)
   const pose=new Float32Array(jointCount*16)
   for(let k=0;k<pose.length;k+=16)pose[k]=pose[k+5]=pose[k+10]=pose[k+15]=1
-  return (time:number,progress:number,gentle:boolean)=>{
-    const phase=time*1.94,amount=gentle?.42:1
+  return (time:number,progress:number,amount:number)=>{
+    const phase=time*1.94
     // A travelling wave rotates each slice around the tangent of the
     // spine. The tail follows the hood, with more flex at its tip.
     function bend(id:number,x:number){

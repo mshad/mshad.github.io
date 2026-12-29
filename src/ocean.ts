@@ -106,7 +106,8 @@ export function ocean(){
       ctx.fillStyle='#010d18'
       for(const p of shoal){
         const distance=w*1.35
-        const pace=p.left?12:18
+        // Keep the crossing time independent of viewport width.
+        const pace=distance/(p.left?162:108)
         const center=((p.left?.38:.88)*w+distance*.13-time*pace%distance+distance)%distance-distance*.13
         const wave=sin(time*1.4+p.phase)
         const x=center+p.x*w*.11+wave*5

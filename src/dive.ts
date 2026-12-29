@@ -2,7 +2,8 @@ import { angler, eyeCenter, fishPoint, lure } from './angler.js'
 import { ocean } from './ocean.js'
 import { Renderer, type View } from './renderer.js'
 import { portfolio } from './portfolio.js'
-import { jointCount, joints, lureSpring, swimPose } from './swim.js'
+import { anglerMotion, jointCount, joints, swimPose } from './swim.js'
+import { animationClock, motionScale } from './motion.js'
 import { jellyStroke, moonJelly } from './medusa.js'
 import { barreleye, escapeMotion, type Escape } from './barreleye.js'
 import { bathydevius } from './bathydevius.js'
@@ -45,17 +46,14 @@ const compact=narrow.matches || !gpu
 let fence:WebGLSync|null=null
 let time=0,dx=0,dy=0,stroke=0,turn=0
 let cursor:{x:number,y:number}|undefined
-let fishX=0,fishY=0,fishSize=0,fishTilt=0,fishSteering=0
+let fishX=0,fishY=0,fishSize=0,fishTilt=0
 let gazeX=0,gazeY=0,lastGaze=0
-const swingLure=lureSpring()
+const moveFish=anglerMotion()
+let head=moveFish(0,0,0,reduced.matches,motionScale(specimen.offsetWidth,innerWidth,'angler'))
 function drawFish(){
-  // Ease toward three-quarter views while keeping the lure inside the frame.
-  const idle=reduced.matches?.6:1
-  // As the nose dips, turn slightly toward screen right within the profile.
-  const steering=turn+fishSteering
-  camera.yaw=.08+.43*Math.tanh((steering+.19*idle*Math.sin(time*.38+.45))/.43)
-  camera.pitch=.095*idle*Math.cos(time*.46)+dy*.18
-  camera.zoom=.952+.012*Math.sin(time*.52)
+  camera.yaw=head.yaw
+  camera.pitch=head.pitch
+  camera.zoom=head.zoom
   const c=Math.cos(camera.yaw),s=Math.sin(camera.yaw)
   const a=Math.cos(camera.pitch),b=Math.sin(camera.pitch)
   function project(x:number,y:number,z:number){
@@ -79,15 +77,13 @@ function drawFish(){
     const range=Math.hypot(horizontal,vertical,10)
     return {x:horizontal/range,y:vertical/range}
   }
-  const now=performance.now()
-  const elapsed=now-lastGaze
-  lastGaze=now
+  const elapsed=time-lastGaze
+  lastGaze=time
   const eye=aim(socket)
-  const follow=1-Math.exp(-.009*elapsed)
+  const follow=1-Math.exp(-9*elapsed)
   gazeX+=(eye.x-gazeX)*follow
   gazeY+=(eye.y-gazeY)*follow
-  const swing=swingLure(time,camera.yaw,camera.pitch,reduced.matches)
-  swimPose(time*.69,gazeX,gazeY,pose,stroke,swing.x,swing.y)
+  swimPose(time*.69,gazeX,gazeY,pose,stroke,head.x,head.y)
   if(worker){
     if(rendering)return
     rendering=true
@@ -158,11 +154,11 @@ new IntersectionObserver(([entry])=>{
 },{rootMargin:'80px'}).observe(get('about'))
 
 const slugStage=get('slug-stage')
-const slug=swimmer<{time:number,progress:number,gentle:boolean}>(
+const slug=swimmer<{time:number,progress:number,amount:number}>(
   get('bathydevius') as HTMLCanvasElement,new URL('./bathydevius-worker.js',import.meta.url),gpu?(compact?560:800):360,
   canvas=>{
     const draw=bathydevius(canvas)
-    return pose=>draw(pose.time,pose.progress,pose.gentle)
+    return pose=>draw(pose.time,pose.progress,pose.amount)
   },update)
 
 portfolio()
@@ -170,7 +166,8 @@ const links=[...nav.querySelectorAll('a')]
 const chapters=links.map(a=>get(a.hash.slice(1)))
 const chapterThreshold=.44
 let positions:number[]=[], height=0, end=0, dirty=true
-let frame=0,lastFish=0,previous=0
+const clock=animationClock()
+let frame=0,lastFish=0
 let frameCost=0
 let activeChapter=-2
 let pointerX=0,pointerY=0,turnTarget=0
@@ -180,6 +177,7 @@ let seabed=get('reef') as HTMLCanvasElement
 let meadow=get('meadow') as HTMLCanvasElement
 const shrimp=get('shrimp') as HTMLCanvasElement
 let renderShrimp:ReturnType<typeof shrimpView>|undefined
+let shrimpTime=0
 let renderBed:ReturnType<typeof seabedScene>|undefined,lastBed=-Infinity
 let reefWorker:Worker|undefined,reefBusy=false
 let canRenderReefOffscreen=typeof Worker!=='undefined' && typeof seabed.transferControlToOffscreen==='function'
@@ -229,7 +227,7 @@ function drawShrimp(){
     resting:time>=stimulus.until
   }:undefined
   renderShrimp??=shrimpView(shrimp,captureCursor)
-  renderShrimp(time,aspect,height,target,reduced.matches)
+  renderShrimp(shrimpTime,aspect,height,target,reduced.matches)
 }
 function drawSeabed(now:number){
   if(reefBusy||now-lastBed<33)return
@@ -493,37 +491,37 @@ function swimSlug(y:number,gentle:boolean){
   const [,,,skills,contact]=positions
   const h=innerHeight,start=skills-h*chapterThreshold,end=contact-h*chapterThreshold
   const span=Math.max(1,end-start)
-  if(scrollY<=start || scrollY>=end){
-    slug.hide()
-    if(scrollY>start-h && scrollY<=start && typeof Worker!=='undefined'){
-      slug.prepare({time,progress:0,gentle})
-    }
-    return
-  }
-  // The canvas travels with the Skills heading. Avoid rendering below
-  // the fold or after the single-column heading has scrolled away.
+  // The slug scrolls with the heading. Keep the whole rotated canvas
+  // visible, including the part that extends beyond the stage.
   const rect=slugStage.getBoundingClientRect()
-  if(rect.bottom<0 || rect.top>h){
+  const size=Math.min(rect.width*1.3,rect.height*1.62)
+  const center=rect.top+rect.height*.56
+  const distance=Math.max(-center,center-h)-size*.8
+  if(distance>h){
     slug.hide()
     return
   }
-  const progress=clamp((y-start)/span)
-  const fade=Math.min(h*.26,span*.24)
-  const opacity=ease((scrollY-start)/fade)*ease((end-scrollY)/fade)
-  const size=Math.min(rect.width*1.3,rect.height*1.62)
-  const drift=gentle?.32:1
+  const amount=motionScale(size,innerWidth,'slug')
+  const pose={time,progress:clamp((y-start)/span),amount:amount*(gentle?.42:1)}
+  if(distance>0){
+    slug.hide()
+    if(typeof Worker!=='undefined')slug.prepare(pose)
+    return
+  }
+  const {progress}=pose
+  const drift=amount*(gentle?.32:1)
   const x=size*drift*(.044*Math.cos(time*.47)-.075*(progress-.5))
   const v=rect.height*.06+size*drift*(.025*Math.sin(time*.97)-.035*Math.sin(Math.PI*progress))
   const angle=drift*(5*Math.cos(time*.58)+7*(progress-.5))
-  slug.show({time,progress,gentle},x,v,size,angle,opacity)
+  slug.show(pose,x,v,size,angle,1)
 }
 function animate(now:number){
   frame=0
   if(document.hidden)return
   const gentle=reduced.matches
-  const dt=previous?Math.min(.1,(now-previous)/1000):0
-  previous=now
-  time+=dt*(gentle?.68:1)
+  const tick=clock.tick(now,gentle)
+  const {dt,elapsed}=tick
+  time=tick.time
   const y=scrollY, depth=clamp(y/end)
   const descent=clamp(y/height)
   if(dirty){
@@ -549,14 +547,16 @@ function animate(now:number){
   const travel=(scrollSpeed+6*gap)*dt
   scrollPosition=y+(gap+travel)*decay
   scrollSpeed=(scrollSpeed-6*travel)*decay
-  const effort=Math.tanh(scrollSpeed/height)
-  stroke+=dt*1.25*Math.abs(effort)
-  const progress=clamp(scrollPosition/(height*.79))
+  // On phones the intro carries the fish with it during native scrolling.
+  // Only the fixed desktop fish dives and quickens its tail stroke.
+  const anchored=narrow.matches || phoneLandscape.matches
+  if(!anchored)stroke+=dt*1.25*Math.abs(Math.tanh(scrollSpeed/height))
+  const progress=anchored?0:clamp(scrollPosition/(height*.79))
   const leave=ease(progress)
   const size=specimen.offsetWidth
   const medusa=floatJelly(scrollPosition,dt,gentle)
   if(combVisible && now-lastComb>=33){
-    comb.show({time:now/1000,gentle},0,0,get('blood-belly').clientWidth,0,1)
+    comb.show({time,gentle},0,0,get('blood-belly').clientWidth,0,1)
     lastComb=now
   }
   const barreleyePose=swimBarreleye(scrollPosition,dt,gentle)
@@ -567,25 +567,29 @@ function animate(now:number){
   // Paint one frame in the worker at startup, then pause until the reef enters view.
   // Keep the main-thread fallback and shrimp setup out of the initial page load.
   if(reefVisible || (!reefWorker && !renderBed && (canRenderReefOffscreen || nearReef)))drawSeabed(now)
+  if(reefVisible)shrimpTime+=elapsed
   if(reefVisible || (nearReef && !renderShrimp))drawShrimp()
   // Let the turn lead a gentle rightward drift as the fish sinks.
   const scale=1-.22*leave
-  const sway=(dx*.014+.0112*Math.cos(time*.49))*scale
+  const amount=motionScale(size,innerWidth,'angler')
+  const sway=(dx*.014+.0112*Math.cos(time*.49))*scale*amount
   const dip=ease(progress/.68)
   fishTilt=-(gentle?.08:.44)*dip
-  fishSteering=(gentle?.052:.2015)*dip
+  head=moveFish(time,turn+(gentle?.052:.2015)*dip,dy*.18,gentle,amount)
   fishX=restX+size*(gentle?.5:1)*(sway+.095*ease(progress/.8))
-  fishY=restY+(innerHeight-restY+size*.5)*leave
+  const drop=(innerHeight-restY+size*.5)*leave
+  fishY=restY+drop-(anchored?y:0)
   fishSize=size*scale
   specimen.style.opacity=String(1-ease((progress-.58)/.42))
-  specimen.style.transform=`translate3d(${fishX-restX}px,${fishY-restY}px,0) rotate(${fishTilt}rad) scale(${scale})`
+  specimen.style.transform=`translate3d(${fishX-restX}px,${drop}px,0) rotate(${fishTilt}rad) scale(${scale})`
   water.draw(time,y,dx,dy,gentle)
   if(medusa)water.occlude(medusa,'jelly')
   if(barreleyePose)water.occlude(barreleyePose,'barreleye')
   // Only submit a new pose once the previous GPU work has finished.
   // A slow frame delays the next update, but can never stop animation.
-  const interval=Math.max(gpu?(compact?32:21):60, Math.min(140,frameCost*1.6))
-  if(scrollPosition<height*.79 && !rendering && now-lastFish>=interval && !gpu?.isContextLost()){
+  const interval=Math.max(gpu?32:60, Math.min(140,frameCost*1.6))
+  const fishVisible=anchored?fishY+size*.5>0:progress<1
+  if(fishVisible && !rendering && now-lastFish>=interval && !gpu?.isContextLost()){
     if(!gpu || !fence || gpu.clientWaitSync(fence,0,0)!==gpu.TIMEOUT_EXPIRED){
       if(fence)gpu?.deleteSync(fence)
       const start=performance.now()
@@ -646,7 +650,10 @@ document.documentElement.addEventListener('pointerleave',e=>{
   if(e.pointerType!=='touch')releaseLook()
 })
 window.addEventListener('blur',releaseLook)
-document.addEventListener('visibilitychange',update)
+document.addEventListener('visibilitychange',()=>{
+  clock.pause()
+  update()
+})
 reduced.addEventListener('change',update)
 new ResizeObserver(()=>{measure();update()}).observe(document.querySelector('main')!)
 let debounce=0
