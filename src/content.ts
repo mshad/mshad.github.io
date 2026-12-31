@@ -1,4 +1,3 @@
-// Updated from realcv_ats_v63.pdf. Original project details and links from https://mshad.github.io/.
 export const projects=[
   {
     images:[
@@ -6,9 +5,9 @@ export const projects=[
       ['./project-8a.jpg','Player character'],
       ['./project-8b.jpg','Island landscape']
     ],
-    name:'Lidl Employee Training Game',role:'Demodern · Lead Developer',
-    intro:'Lidl rolled out this browser game to 30,000 employees. Players explore an island and complete story quests.',
-    detail:'I led development and built the character physics, camera and renderer. Texture atlases and a mix of baked and dynamic shadows left room in the frame budget for rippling water and moving foliage.',
+    name:'Employee Training Game',role:'Demodern · Lead Developer',
+    intro:'I led the team behind a browser game rolled out to 30,000 employees. Players explore an island and complete story quests.',
+    detail:'I built the character physics, camera and renderer, mixing baked and dynamic shadows to leave room for rippling water and swaying foliage.',
     tech:['TypeScript','Three.js','Vite','Strapi']
   },
   {
@@ -40,8 +39,8 @@ export const projects=[
       ['./project-1c-opt.jpg','Lights representing participants']
     ],
     name:'Roland Berger — Virtual Event Platform',role:'Demodern · Lead Developer',
-    intro:'An online event venue where visitors could see one another moving between sessions as little wisps of light.',
-    detail:'I used Three.js and WebSockets to show about 300 partners from 33 countries moving through the first event in real time. The platform won Silver for Digital Live-Experience at the 2021 Deutscher Digital Award.',
+    intro:'I used Three.js and WebSockets to show attendees moving between sessions as wisps of light. About 300 partners from 33 countries attended the first event.',
+    detail:'The platform won Silver for Digital Live-Experience at the 2021 Deutscher Digital Award.',
     tech:['JavaScript','Three.js','WebSockets','React','Strapi'],link:'https://demodern.de/projekte/roland-berger-virtual-event'
   },
   {
@@ -50,9 +49,9 @@ export const projects=[
       ['./project-9a.jpg','Guided tool search']
     ],
     name:'KNIPEX App',role:'Demodern · Full-stack Developer',
-    intro:'A mobile guide that narrows a catalog of pliers down to the tool that fits a particular job.',
-    detail:'I worked across the app and its backend to connect product information to a guided search powered by Zoovu.',
-    tech:['React Native','Zoovu','Strapi'],link:'https://apps.apple.com/de/app/knipex/id1611568540'
+    intro:'Available in over 25 countries, the KNIPEX app helps people find the right pair of pliers for a job.',
+    detail:'I designed the backend, integrated guided product search and managed the build pipelines, releases and production fixes.',
+    tech:['React Native','Zoovu','Strapi'],link:'https://apps.apple.com/de/app/knipex/id1611568540',linkLabel:'App Store'
   },
   {
     images:[
@@ -60,9 +59,9 @@ export const projects=[
       ['./project-2b.webp','Projection across the model'],
       ['./project-2c.webp','Simulated tidal currents']
     ],
-    name:'Discovery Dock — Harbor Model',role:'Demodern · Senior Developer',
-    intro:'How do you make a tide visible? In Hamburg, live vessel data and projected currents brought a physical model of the harbor to life.',
-    detail:'I led development of the port model, combining 4K projection mapping with a GPU simulation of the tide. Discovery Dock won the Best-of-Award at the 2020 Deutscher Digital Award.',
+    name:'Discovery Dock',role:'Demodern · Senior Developer',
+    intro:'Visitors could watch ships and tides move across a physical model of Hamburg’s harbor. I led development of the model, combining live vessel data, a GPU simulation of tidal currents and 4K projection mapping.',
+    detail:'Discovery Dock won the Best-of-Award at the 2020 Deutscher Digital Award.',
     tech:['Unity','Node.js','MongoDB'],link:'https://www.demodern.de/de/projekte/discovery-dock-museum'
   },
   {
@@ -71,9 +70,9 @@ export const projects=[
       ['./project-4b-opt.jpg','Scanned object with realistic materials'],
       ['./project-4-opt.jpg','Surface inspection with matcap shading']
     ],
-    name:'ZEISS RealScan — 3D Web Viewer',role:'Demodern · Lead Developer',
-    intro:'A web viewer for inspecting scanned objects under consistent lighting, later adapted for trying on eyewear.',
-    detail:'I used physically based rendering and environment lighting to reproduce the materials captured by the RealScan 3D scanner. A separate matcap view makes subtle defects in the scanned surface easier to spot.',
+    name:'ZEISS RealScan',role:'Demodern · Lead Developer',
+    intro:'I built a web viewer that uses physically based rendering to reproduce the materials of scanned objects. A separate shading mode reveals subtle surface defects.',
+    detail:'The viewer was later adapted for trying on eyewear.',
     tech:['JavaScript','PlayCanvas','WebGL'],link:'https://www.zeiss.de/vision-care/weitere-produkte/virtuelle-fassungsanprobe.html'
   },
   {
@@ -94,8 +93,8 @@ export const projects=[
       ['./assassins-creed-identity-rooftops.webp','Jacopo runs across tiled rooftops toward a mission marker']
     ],
     name:'Assassin’s Creed Identity',role:'Blue Byte · 3D Graphics Programmer',
-    intro:'I automated texture atlas generation in Unity to fit detailed levels into the memory available on mobile devices.',
-    detail:'I also wrote water and material shaders and built a third-person camera that responds to the environment. The game earned nominations for Best Graphics and Technical Achievement at the 2016 Deutscher Entwicklerpreis.',
+    intro:'I extended Unity to pack textures into atlases automatically. That cut memory use and sped up rendering, making large, detailed levels possible on mobile devices.',
+    detail:'The game earned nominations for Best Graphics and Technical Achievement at the 2016 Deutscher Entwicklerpreis.',
     tech:['Unity','C#','Shaders']
   },
   {
@@ -104,28 +103,30 @@ export const projects=[
       ['./project-5a-opt.jpg','Ships in combat'],
       ['./project-5b-opt.jpg','Shadows in the game engine']
     ],
-    name:'Black Prophecy',role:'Reakktor Media · Graphics Programmer',
+    name:'Black Prophecy',role:'Reakktor Media · 3D Graphics Programmer',
     intro:'Space battles put tiny fighters and vast structures in the same frame. Keeping shadows convincing at both scales became part of my job.',
     detail:'I owned the rendering pipeline for the game and its three expansions, adding cascaded shadow maps and optimizing shaders. Black Prophecy earned a Best Graphics nomination at the 2011 Deutscher Entwicklerpreis.',
     tech:['C++','DirectX 9','Gamebryo']
   }
 ]
 export const jobs=[
-  ['May 2018 – July 2026','Demodern GmbH','Senior Creative Engineer','Hamburg','Led development of Lidl’s training game and the Discovery Dock port model. Coordinated with clients and mentored developers through pair programming and code reviews.'],
-  ['May 2016 – March 2018','VisCircle GmbH','Lead Software Developer','Hannover','Built a reusable JavaScript framework for 3D configurators and a Python cloud pipeline for vehicle visualization. Led two developers and supervised their apprenticeships.'],
+  ['May 2018 – July 2026','Demodern GmbH','Senior Creative Engineer','Hamburg','Led projects from prototype to launch across web, XR and generative AI. Worked directly with clients on architecture, estimates and technical trade-offs. Introduced reusable Unity and Three.js templates and GitLab CI/CD pipelines, and mentored developers through pairing and code reviews.'],
+  ['May 2016 – March 2018','VisCircle GmbH','Lead Software Developer','Hannover','Built a JavaScript framework for 3D product configurators and a cloud pipeline in Python for automotive visualization. Led two developers and trained them through their apprenticeships.'],
   ['June 2015 – May 2016','CSE GmbH','Software Developer','Hannover','Built web and mobile features in Java for DocBee, a platform for tracking and documenting IT services.'],
-  ['May 2014 – March 2015','Nukkdogg GmbH','Game Developer','Hannover','Prototyped a first-person shooter in C++ with Unreal Engine and a space shooter.'],
-  ['June 2012 – May 2014','Blue Byte GmbH','3D Graphics Programmer','Düsseldorf','Optimized mobile rendering and built shaders and a third-person camera for Assassin’s Creed Identity. Developed the frontend for Your Shape Fitness Evolved 2013 on Wii U.'],
-  ['June 2008 – March 2012','Reakktor Media GmbH','3D Graphics Programmer','Hannover','Extended the C++ engine for Black Prophecy and its three expansions. Managed the rendering pipeline, post-processing, shaders and performance optimization.'],
-  ['2005 – 2008','Reakktor Media GmbH','Application Development Apprentice','Hannover','Programmed gameplay for Neocron and built Neocron Arcade in C. My final thesis explored volumetric fog rendering in Black Prophecy.']
+  ['May 2014 – March 2015','Nukkdogg GmbH','Game Developer','Hannover','Prototyped the space shooter that became EVERSPACE. Also built a first-person shooter prototype in C++ with Unreal Engine.'],
+  ['June 2012 – May 2014','Blue Byte GmbH','3D Graphics Programmer','Düsseldorf','Wrote water and material shaders and built a third-person camera that adapts to the environment in Assassin’s Creed Identity. Developed the frontend for Your Shape Fitness Evolved 2013 on Wii U.'],
+  ['June 2008 – March 2012','Reakktor Media GmbH','3D Graphics Programmer','Hannover','Developed the C++ engine for Black Prophecy and three expansions. Led work on rendering, post-processing and performance.'],
+  ['2005 – 2008','Reakktor Media GmbH','Application Development Apprentice','Hannover','Programmed gameplay for Neocron and built Neocron Arcade in C. My final project explored how to render volumetric fog in Black Prophecy.']
 ]
 export const skills=[
-  ['Languages','TypeScript, JavaScript, C#, C++, C, Python, Java'],
-  ['Real-time graphics','Three.js, WebGL, GLSL, HLSL, ShaderLab, DirectX, OpenGL ES'],
-  ['Frontend','React, React Native, Next.js, Vite, Angular, HTML, CSS, SCSS'],
-  ['Backend','Node.js, Strapi, WebSockets, REST'],
-  ['Cloud & delivery','AWS, GCP, Vercel, GitLab CI/CD, Jenkins, Sentry, Unity Cloud Services'],
-  ['AI tools','Claude, Codex, OpenAI API, ComfyUI'],
-  ['Development environments','Visual Studio, WebStorm, Android Studio'],
-  ['Version control','Git, Subversion, Plastic, Perforce']
+  ['Programming','TypeScript, JavaScript, C#, C++, Python, SQL, Java, PHP, C'],
+  ['Applied AI','LLMs, OpenAI API, prompt engineering, image generation, ComfyUI, Stable Diffusion, JupyterLab'],
+  ['Frontend & mobile','React, Next.js, React Native, Angular, Vite, HTML, CSS, SCSS'],
+  ['Backend & data','Node.js, Strapi, WebSockets, REST, PostgreSQL, MongoDB, ORMs'],
+  ['Real-time graphics','Three.js, WebGL, Unity, Unreal Engine, GLSL, HLSL, ShaderLab, DirectX 9, OpenGL'],
+  ['XR','OpenXR, Meta XR, MRTK'],
+  ['Mathematics','Linear algebra, vector math, computational geometry'],
+  ['Cloud & delivery','AWS, GCP, Docker, GitLab CI/CD, Jenkins, Vercel, Unity Cloud Services, Sentry'],
+  ['AI-assisted development','Claude Code, Codex, coding agents and automated workflows'],
+  ['Version control','Git, Perforce, Plastic, Subversion']
 ]

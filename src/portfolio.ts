@@ -5,14 +5,14 @@ const arrow='<svg class="up-right"><use href="#arrow"/></svg>'
 
 export function portfolio(){
   const features=get('features')
-  projects.forEach((p,i)=>{
+  projects.forEach(p=>{
     const article=document.createElement('article')
     article.className='feature'
     article.innerHTML=`<div class="art"></div>
       <div class="description"><div class="meta">${p.role}</div>
       <h3>${p.name}</h3><p>${p.intro} ${p.detail}</p>
       <div class="tags">${p.tech.map(s=>'<span>'+s+'</span>').join('')}</div>
-      ${p.link?'<a class="text-link" target="_blank" rel="noopener" href="'+p.link+'">'+(i===4?'App Store':'Read the case')+' '+arrow+'</a>':''}</div>`
+      ${p.link?'<a class="text-link" target="_blank" rel="noopener" href="'+p.link+'">'+(p.linkLabel??'Read the case')+' '+arrow+'</a>':''}</div>`
     const gallery=article.querySelector('.art')!
     p.images.forEach(([file,alt])=>{
       const img=new Image()

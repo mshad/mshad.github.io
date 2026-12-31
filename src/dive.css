@@ -49,7 +49,7 @@ nav a{display:flex;align-items:center;min-height:44px;padding:10px 0}
   .intro{animation:arrive .85s cubic-bezier(.2,.8,.25,1) both}
   #fish{animation:swim-in 1.15s cubic-bezier(.15,.72,.28,1) both}
   @keyframes arrive{from{opacity:.3;transform:translateY(22px)}}
-  @keyframes swim-in{from{opacity:.24;transform:translate(9%,4%) scale(.91) rotate(5deg)}}
+  @keyframes swim-in{from{transform:translate(9%,4%) scale(.91) rotate(5deg)}}
 }
 .label,.scroll,.gauge,.meta,footer,.index{
   font:500 12px/1.45 "SFMono-Regular",Consolas,"Liberation Mono",monospace;text-transform:uppercase;letter-spacing:.125em
@@ -81,7 +81,7 @@ body:not(.scrolled) .scroll .round{animation:scroll-bounce 1.55s ease-in-out inf
 .gauge span{color:var(--sea);display:flex;align-items:center;gap:8px}
 .gauge span::after{content:"";width:21px;height:1px;background:currentColor}
 .chapter{--chapter-gap:clamp(180px,30svh,320px);margin-inline:var(--edge);padding:calc(var(--chapter-gap)/2) 0;position:relative}
-.description,.bio,#career,#tools{text-shadow:0 1px 3px #010914,0 0 7px #010914}
+.description,#career,#tools{text-shadow:0 1px 3px #010914,0 0 7px #010914}
 h2{font-size:clamp(60px,6.1vw,118px);margin:.32em 0 .55em -.045em}
 h3{font-size:clamp(35px,3.7vw,72px);line-height:1.02;letter-spacing:-.055em}
 #work{padding-top:12svh}
@@ -107,8 +107,9 @@ h3{font-size:clamp(35px,3.7vw,72px);line-height:1.02;letter-spacing:-.055em}
 .tags{display:flex;flex-wrap:wrap;gap:7px}
 .tags span{border:1px solid var(--rule);padding:4px 12px;font-size:13px;color:#cee2ed}
 #about{align-items:start;grid-template-columns:1fr 1fr;gap:4vw}
-.bio{position:relative;--comb-size:calc(1.3 * clamp(235px,min(26vw,43svh),462px))}
-#blood-belly{position:absolute;top:calc(100% + 8px);right:0;width:var(--comb-size);height:auto;aspect-ratio:1;opacity:0;pointer-events:none}
+.bio{position:relative;isolation:isolate;text-shadow:0 1px 2px #010914,0 0 3px #010914,0 0 6px #010914,0 0 10px #010914}
+#blood-belly{position:absolute;z-index:-1;bottom:0;right:0;translate:19% 46%;width:min(93%,600px);height:auto;aspect-ratio:1;opacity:0;pointer-events:none}
+.bio p:not(.label){color:#d1e5ef}
 .bio p:last-child{margin-bottom:0}
 #about h2{font-size:min(5.4vw,108px)}
 .portrait{display:block;justify-self:center;width:min(86%,52svh,480px);height:auto;aspect-ratio:4/5;object-fit:cover;object-position:32% center}
@@ -118,7 +119,6 @@ h3{font-size:clamp(35px,3.7vw,72px);line-height:1.02;letter-spacing:-.055em}
 #skills{align-items:start;grid-template-columns:1.25fr 1fr}
 @media(width>760px) and (aspect-ratio>4/5){
   #about .bio,#skills .sticky{order:1}
-  .bio{margin-bottom:calc(var(--comb-size) - var(--chapter-gap)*.46)}
 }
 .sticky{position:sticky;top:18svh}
 #career{margin:0;padding:0 0 0 8px;list-style:none}
@@ -176,15 +176,20 @@ footer a{gap:10px;color:var(--foam)}
   .chapter{--chapter-gap:clamp(88px,15svh,132px)}
   .split,#experience,#about,#skills{grid-template-columns:1fr;gap:0}
   .feature,.feature:nth-child(even){grid-template-columns:1fr;gap:28px 0;padding:38px 0 60px}
-  #slug-stage{height:min(68vw,51svh);margin-bottom:max(6svh,12vw)}
+  /* Let the slug follow the list without reserving a separate row. */
+  #skills{isolation:isolate}
+  #skills .sticky{display:contents}
+  #slug-stage,#tools{grid-area:3/1}
+  #slug-stage{position:sticky;top:calc(50svh - min(34vw,25.5svh));height:min(68vw,51svh);z-index:-1}
   .feature:nth-child(even) .art{order:0}
   .label,.meta{font-size:11px;gap:10px}
   .label::before{width:25px}
   h2,#about h2{font-size:clamp(40px,10.8vw,76px)}
   .sticky{position:relative;top:0}
-  .portrait{width:min(100%,390px);aspect-ratio:1;object-position:25% top;margin-top:12px}
-  #blood-belly{position:static;display:block;width:min(100%,420px);margin-inline:auto}
+  .portrait{width:min(100%,390px);aspect-ratio:1;object-position:25% top;margin-top:clamp(44px,13vw,68px)}
+  #blood-belly{translate:10% 12%;width:min(106%,504px)}
   #career{margin-top:16px}
+  #career,#tools{text-shadow:0 1px 2px #010914,0 0 3px #010914,0 0 6px #010914}
   #tools article{padding:22px 0}
   #contact h2{font-size:16vw}
   .last::before{right:-10vw}

@@ -418,10 +418,8 @@ function swimBarreleye(y:number,dt:number,gentle:boolean){
   // Use the navigation's section boundaries even when the swim lags a fast scroll.
   const start=experience-h*chapterThreshold,end=skills-h*chapterThreshold
   const span=Math.max(1,end-start)
-  const fade=Math.min(h*.32,span*.25)
-  const enter=ease((scrollY-start)/fade)
-  const exit=ease(1+(scrollY-end)/fade)
-  if(!enter || exit===1){
+  const crossingDistance=Math.min(h*.32,span*.25)
+  if(scrollY<=start || scrollY>=end){
     arrivedAt=undefined
     refuge.x=refuge.y=refuge.goalX=refuge.goalY=0
     refuge.lastDash=-Infinity
@@ -437,10 +435,10 @@ function swimBarreleye(y:number,dt:number,gentle:boolean){
   // scroll moves the anchor, so a long pause can't carry it offscreen.
   const at=Math.max(scrollY-h*.22,Math.min(scrollY+h*.22,y))
   const depth=clamp((at-start)/span)
-  const crossing=ease((at-start)/fade)
-  const timeline=ease((at-start-fade)/(span-fade))
+  const crossing=ease((at-start)/crossingDistance)
+  const timeline=ease((at-start-crossingDistance)/(span-crossingDistance))
   const drift=gentle?.46:1
-  const size=Math.min(w*(small?.95:.5),h*.78)
+  const size=small ? Math.min(w*1.14,h*.94) : Math.min(w*.5,h*.78)
   const stroke=Math.sin(time*4.26+.5*Math.sin(time*1.7))
   const anchor=w*(small?.5:.268+.055*timeline)
   // Start the swim when the first rendered frame is visible, even if
@@ -450,7 +448,7 @@ function swimBarreleye(y:number,dt:number,gentle:boolean){
   const top=small?0:get('experience').querySelector('h2')!.getBoundingClientRect().bottom
   const x=refugeAxis(anchor,size,size*.39,right-size*.36,
     drift*(.085*Math.sin(time*.77)-.005*stroke))
-  const depthY=h*(.782-.104*crossing-.143*timeline-.18*depth**3)+size*((1-enter)*.16-exit*.14)
+  const depthY=h*(.782-.104*crossing-.143*timeline-.18*depth**3)
   const range=small?size*.15:Infinity
   const v=refugeAxis(depthY,size,Math.max(top+size*.24,depthY-range),Math.min(h-size*.23,depthY+range),
     drift*(.058*Math.cos(time*.95)-.005*stroke))
@@ -478,12 +476,16 @@ function swimBarreleye(y:number,dt:number,gentle:boolean){
   refuge.x+=(x.limit(refuge.goalX)-refuge.x)*follow
   refuge.y+=(v.limit(refuge.goalY)-refuge.y)*follow
   const tilt=-7+drift*(5*Math.sin(time*.85)+1.4*stroke)+(escape?.bank??0)
-  const entryX=-size*.28
+  const entryX=-size*.55
   const centerX=entryX*(1-glide)+x.position(refuge.x)*glide
-  const open=crossing*(1-timeline)
-  const opacity=small?.53:.79+.2*open-.23*timeline
-  const pose=barrel.show({time,progress:depth,escape},centerX,
-    v.position(refuge.y),size,tilt,opacity*enter*(1-exit),true)
+  // Carry the fish past the viewport edges without changing its opacity.
+  const centerY=v.position(refuge.y)
+  const enter=ease((scrollY-start)/crossingDistance)
+  const exit=ease(1+(scrollY-end)/crossingDistance)
+  const swimY=centerY+(h+size*.5-centerY)*(1-enter)-(centerY+size*.5)*exit
+  // In the single-column layout the fish swims behind the timeline text.
+  const opacity=small ? .53 : 1
+  const pose=barrel.show({time,progress:depth,escape},centerX,swimY,size,tilt,opacity,true)
   if(pose)arrivedAt??=time
   return pose
 }
@@ -491,7 +493,7 @@ function swimSlug(y:number,gentle:boolean){
   const [,,,skills,contact]=positions
   const h=innerHeight,start=skills-h*chapterThreshold,end=contact-h*chapterThreshold
   const span=Math.max(1,end-start)
-  // The slug scrolls with the heading. Keep the whole rotated canvas
+  // The slug follows the heading on desktop and the list on mobile. Keep the rotated canvas
   // visible, including the part that extends beyond the stage.
   const rect=slugStage.getBoundingClientRect()
   const size=Math.min(rect.width*1.3,rect.height*1.62)
@@ -513,7 +515,7 @@ function swimSlug(y:number,gentle:boolean){
   const x=size*drift*(.044*Math.cos(time*.47)-.075*(progress-.5))
   const v=rect.height*.06+size*drift*(.025*Math.sin(time*.97)-.035*Math.sin(Math.PI*progress))
   const angle=drift*(5*Math.cos(time*.58)+7*(progress-.5))
-  slug.show(pose,x,v,size,angle,1)
+  slug.show(pose,x,v,size,angle,narrow.matches ? .48 : 1)
 }
 function animate(now:number){
   frame=0
@@ -556,7 +558,7 @@ function animate(now:number){
   const size=specimen.offsetWidth
   const medusa=floatJelly(scrollPosition,dt,gentle)
   if(combVisible && now-lastComb>=33){
-    comb.show({time,gentle},0,0,get('blood-belly').clientWidth,0,1)
+    comb.show({time,gentle},0,0,get('blood-belly').clientWidth,0,narrow.matches ? .48 : 1)
     lastComb=now
   }
   const barreleyePose=swimBarreleye(scrollPosition,dt,gentle)
@@ -577,10 +579,10 @@ function animate(now:number){
   fishTilt=-(gentle?.08:.44)*dip
   head=moveFish(time,turn+(gentle?.052:.2015)*dip,dy*.18,gentle,amount)
   fishX=restX+size*(gentle?.5:1)*(sway+.095*ease(progress/.8))
-  const drop=(innerHeight-restY+size*.5)*leave
+  // Clear the rotated canvas below the viewport at the end of the dive.
+  const drop=(innerHeight-restY+size*.54)*leave
   fishY=restY+drop-(anchored?y:0)
   fishSize=size*scale
-  specimen.style.opacity=String(1-ease((progress-.58)/.42))
   specimen.style.transform=`translate3d(${fishX-restX}px,${drop}px,0) rotate(${fishTilt}rad) scale(${scale})`
   water.draw(time,y,dx,dy,gentle)
   if(medusa)water.occlude(medusa,'jelly')
